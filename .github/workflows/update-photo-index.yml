@@ -1,17 +1,25 @@
-name: Mettre à jour l’index du carrousel
+name: Mettre à jour et déployer le carrousel
 
 on:
   push:
     branches: [main]
     paths:
       - 'photos/**'
+      - 'index.html'
       - '.github/workflows/update-photo-index.yml'
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-  update-index:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le dépôt
@@ -25,20 +33,22 @@ jobs:
           folder = Path("photos")
           extensions = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
           files = sorted(
-              (p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in extensions and p.name != "index.json"),
+              (p.name for p in folder.iterdir()
+               if p.is_file() and p.suffix.lower() in extensions),
               key=str.casefold,
           )
-          Path("photos/index.json").write_text(json.dumps(files, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          (folder / "index.json").write_text(
+              json.dumps(files, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
           print(f"Photos détectées : {len(files)}")
           PY
-      - name: Enregistrer la liste si elle a changé
-        run: |
-          if git diff --quiet -- photos/index.json; then
-            echo "Aucun changement dans la galerie."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add photos/index.json
-          git commit -m "Mettre à jour l’index des photos du carrousel"
-          git push
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Préparer les fichiers du site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
