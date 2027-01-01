@@ -40,6 +40,7 @@
     const slidesRoot=document.getElementById('carousel-slides');
     const dotsRoot=document.getElementById('carousel-dots');
     const galleryFallback='https://images.pexels.com/photos/34523816/pexels-photo-34523816.jpeg';
+    const galleryBaseUrl=new URL('photos/',document.baseURI);
     let gallery=[];let activeSlide=0;
     function renderGallery(){
       slidesRoot.replaceChildren();
@@ -52,7 +53,7 @@
     document.querySelector('.carousel-prev').addEventListener('click',()=>showSlide(activeSlide-1));
     document.querySelector('.carousel-next').addEventListener('click',()=>showSlide(activeSlide+1));
     async function loadGallery(){
-      try{const response=await fetch('photos/index.json?'+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('liste galerie absente');const files=await response.json();if(!Array.isArray(files))throw new Error('format de galerie invalide');gallery=files.filter(file=>typeof file==='string'&&/\.(jpe?g|png|webp|avif)$/i.test(file)).map(file=>({name:file,url:'photos/'+encodeURIComponent(file)}));if(!gallery.length)gallery=[{name:'Gorges du Verdon',url:galleryFallback}]}catch(error){gallery=[{name:'Gorges du Verdon',url:galleryFallback}]}
+      try{const response=await fetch(new URL('index.json?'+Date.now(),galleryBaseUrl),{cache:'no-store'});if(!response.ok)throw new Error('liste galerie absente');const files=await response.json();if(!Array.isArray(files))throw new Error('format de galerie invalide');gallery=files.filter(file=>typeof file==='string'&&/\.(jpe?g|png|webp|avif)$/i.test(file)).map(file=>({name:file,url:new URL(encodeURIComponent(file),galleryBaseUrl).href}));if(!gallery.length)gallery=[{name:'Gorges du Verdon',url:galleryFallback}]}catch(error){gallery=[{name:'Gorges du Verdon',url:galleryFallback}]}
       activeSlide=0;renderGallery();
     }
     loadGallery();
