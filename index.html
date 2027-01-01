@@ -44,7 +44,7 @@
     function renderGallery(){
       slidesRoot.replaceChildren();
       const list=gallery.length?gallery:[{name:'Gorges du Verdon',url:galleryFallback}];
-      list.forEach((photo,index)=>{const slide=document.createElement('div');slide.className='slide'+(index===activeSlide?' is-active':'');slide.setAttribute('role','img');slide.setAttribute('aria-label',photo.name.replace(/\\.[^.]+$/,'').replace(/[-_]/g,' '));slide.style.backgroundImage=`url("${photo.url}")`;slidesRoot.append(slide)});
+      list.forEach((photo,index)=>{const slide=document.createElement('div');slide.className='slide'+(index===activeSlide?' is-active':'');slide.setAttribute('role','img');slide.setAttribute('aria-label',photo.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' '));slide.style.backgroundImage=`url("${photo.url}")`;slidesRoot.append(slide)});
       dotsRoot.replaceChildren();
       list.forEach((_,index)=>{const dot=document.createElement('button');dot.type='button';dot.className='carousel-dot';dot.setAttribute('aria-label',`Afficher la photo ${index+1}`);dot.setAttribute('aria-current',String(index===activeSlide));dot.addEventListener('click',()=>showSlide(index));dotsRoot.append(dot)});
     }
@@ -52,11 +52,11 @@
     document.querySelector('.carousel-prev').addEventListener('click',()=>showSlide(activeSlide-1));
     document.querySelector('.carousel-next').addEventListener('click',()=>showSlide(activeSlide+1));
     async function loadGallery(){
-      try{const response=await fetch('photos/index.json?'+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('liste galerie absente');const files=await response.json();if(!Array.isArray(files))throw new Error('format de galerie invalide');gallery=files.filter(file=>typeof file==='string'&&/\\.(jpe?g|png|webp|avif)$/i.test(file)).map(file=>({name:file,url:'photos/'+encodeURIComponent(file)}));if(!gallery.length)gallery=[{name:'Gorges du Verdon',url:galleryFallback}]}catch(error){gallery=[{name:'Gorges du Verdon',url:galleryFallback}]}
+      try{const response=await fetch('photos/index.json?'+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('liste galerie absente');const files=await response.json();if(!Array.isArray(files))throw new Error('format de galerie invalide');gallery=files.filter(file=>typeof file==='string'&&/\.(jpe?g|png|webp|avif)$/i.test(file)).map(file=>({name:file,url:'photos/'+encodeURIComponent(file)}));if(!gallery.length)gallery=[{name:'Gorges du Verdon',url:galleryFallback}]}catch(error){gallery=[{name:'Gorges du Verdon',url:galleryFallback}]}
       activeSlide=0;renderGallery();
     }
     loadGallery();
-    form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);const subject=`Demande de devis — ${data.get('Projet')} — ${data.get('Nom')}`;const body=`Bonjour Dylan,\\n\\nNom : ${data.get('Nom')}\\nE-mail : ${data.get('Email')}\\nProjet : ${data.get('Projet')}\\n\\nDétails :\\n${data.get('Message')}\\n\\nEnvoyé depuis le site Dylan Drone Services.`;status.textContent='Votre logiciel de messagerie va s’ouvrir avec le message prérempli. Vérifiez-le puis appuyez sur Envoyer. Si rien ne s’ouvre, écrivez directement à DylanDroneServices@gmail.com.';window.location.href=`mailto:DylanDroneServices@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`});
+    form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);const subject=`Demande de devis — ${data.get('Projet')} — ${data.get('Nom')}`;const body=`Bonjour Dylan,\n\nNom : ${data.get('Nom')}\nE-mail : ${data.get('Email')}\nProjet : ${data.get('Projet')}\n\nDétails :\n${data.get('Message')}\n\nEnvoyé depuis le site Dylan Drone Services.`;status.textContent='Votre logiciel de messagerie va s’ouvrir avec le message prérempli. Vérifiez-le puis appuyez sur Envoyer. Si rien ne s’ouvre, écrivez directement à DylanDroneServices@gmail.com.';window.location.href=`mailto:DylanDroneServices@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`});
   </script>
 </body>
 </html>
