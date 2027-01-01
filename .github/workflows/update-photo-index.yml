@@ -1,0 +1,44 @@
+name: Mettre à jour l’index du carrousel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'photos/**'
+      - '.github/workflows/update-photo-index.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Construire la liste des photos
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          folder = Path("photos")
+          extensions = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
+          files = sorted(
+              (p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in extensions and p.name != "index.json"),
+              key=str.casefold,
+          )
+          Path("photos/index.json").write_text(json.dumps(files, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(f"Photos détectées : {len(files)}")
+          PY
+      - name: Enregistrer la liste si elle a changé
+        run: |
+          if git diff --quiet -- photos/index.json; then
+            echo "Aucun changement dans la galerie."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add photos/index.json
+          git commit -m "Mettre à jour l’index des photos du carrousel"
+          git push
